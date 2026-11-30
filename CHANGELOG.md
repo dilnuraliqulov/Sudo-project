@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
 ### Added
 
 - "Add to calendar" for registered students: a download on the event page and in My
@@ -64,7 +66,8 @@ Baseline release summarising the project as it stood before versioning was intro
 - GitHub pull request template, bug report and feature request issue templates, and a
   `CODEOWNERS` file.
 
-[Unreleased]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dilnuraliqulov/Sudo-project/releases/tag/v0.1.0
