@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import models  # noqa: F401  (registers tables on Base.metadata)
+from app import __version__, models  # noqa: F401  (models registers tables on Base.metadata)
 from app.api.routes import api_router
 from app.core.config import settings
 from app.db.base import Base
@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version=__version__, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,4 +37,4 @@ app.include_router(api_router, prefix="/api")
 
 @app.get("/api/health", tags=["health"])
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "version": __version__}

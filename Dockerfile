@@ -24,10 +24,12 @@ USER app
 FROM base AS tests
 COPY pytest.ini /app/pytest.ini
 COPY tests /app/tests
+COPY CHANGELOG.md /app/CHANGELOG.md
+COPY frontend/package.json /app/frontend/package.json
 CMD ["python", "-m", "pytest", "tests/", "-v", "-p", "no:cacheprovider"]
 
 FROM base AS runtime
 EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=10s --retries=5 \
-    CMD python -c "import json, urllib.request; response = urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2); assert json.load(response) == {'status': 'ok'}"
+    CMD python -c "import json, urllib.request; response = urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2); assert json.load(response)['status'] == 'ok'"
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
