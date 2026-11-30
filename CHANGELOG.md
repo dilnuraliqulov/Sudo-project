@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- `GET /api/events` accepts optional `starts_after` and `starts_before` query parameters
+  (ISO 8601 with a time zone offset, e.g. `2026-12-01T00:00:00+05:00`) to list only events
+  starting in that range. The range includes `starts_after` and excludes `starts_before`, and
+  combines with `q` and `category`. A reversed range returns 400; a time without an offset
+  returns 422. Requests without these parameters behave exactly as before.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
@@ -47,6 +57,7 @@ Baseline release summarising the project as it stood before versioning was intro
 - GitHub pull request template, bug report and feature request issue templates, and a
   `CODEOWNERS` file.
 
-[Unreleased]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/dilnuraliqulov/Sudo-project/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dilnuraliqulov/Sudo-project/releases/tag/v0.1.0

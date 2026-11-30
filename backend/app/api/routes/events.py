@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Query, status
+from pydantic import AwareDatetime
 
 from app.api.deps import DbSession, OptionalUser, Organizer
 from app.models import EventCategory
@@ -14,9 +15,15 @@ def list_events(
     db: DbSession,
     q: str | None = Query(default=None, max_length=200, description="Title search"),
     category: EventCategory | None = None,
+    starts_after: AwareDatetime | None = Query(
+        default=None, description="Only events starting at or after this time (ISO 8601)"
+    ),
+    starts_before: AwareDatetime | None = Query(
+        default=None, description="Only events starting before this time (ISO 8601)"
+    ),
 ):
     """FR-05: published, upcoming events only, soonest first."""
-    return event_service.list_public_events(db, q, category)
+    return event_service.list_public_events(db, q, category, starts_after, starts_before)
 
 
 @router.post("", response_model=EventDetail, status_code=status.HTTP_201_CREATED)
