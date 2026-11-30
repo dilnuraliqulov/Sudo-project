@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
@@ -125,9 +126,20 @@ def get_owned_event(db: Session, event_id: int, organizer: User, *, lock: bool =
 
 
 def list_public_events(
-    db: Session, q: str | None, category: EventCategory | None
+    db: Session,
+    q: str | None,
+    category: EventCategory | None,
+    starts_after: datetime | None = None,
+    starts_before: datetime | None = None,
 ) -> list[EventRead]:
-    """FR-05: published events that haven't started yet, soonest first."""
+    """FR-05: published events that haven't started yet, soonest first.
+
+    The optional range is half-open: starts_after <= starts_at < starts_before.
+    """
+    if starts_after and starts_before and starts_after >= starts_before:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "starts_after must be earlier than starts_before"
+        )
     stmt = (
         select(Event)
         .options(selectinload(Event.organizer))
@@ -138,6 +150,10 @@ def list_public_events(
         stmt = stmt.where(Event.title.icontains(q, autoescape=True))
     if category is not None:
         stmt = stmt.where(Event.category == category)
+    if starts_after is not None:
+        stmt = stmt.where(Event.starts_at >= starts_after)
+    if starts_before is not None:
+        stmt = stmt.where(Event.starts_at < starts_before)
     return to_read_list(db, db.scalars(stmt).all())
 
 
