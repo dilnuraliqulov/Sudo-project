@@ -34,6 +34,7 @@ Closes #<!-- issue number, or delete this line -->
 - [ ] Tests added or updated for new behavior
 - [ ] No secrets, `.env` files, or `event_manager.db` committed
 - [ ] Docs updated if behavior or setup changed (`README.md`, `CLAUDE.md`, `design/`)
+- [ ] CHANGELOG.md updated under [Unreleased] (if user-visible)
 
 **Backend** (delete if untouched)
 - [ ] Routes stay thin; business rules and ownership checks live in `services/`

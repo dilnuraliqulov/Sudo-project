@@ -41,6 +41,28 @@ are copied into the Nginx image. The current login page already calls
 See [the deployment guide](devops/README.md) for configuration, ngrok logs, and
 check details, and database persistence.
 
+## Versioning and changelog
+
+The project follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`):
+
+- **MAJOR**: a breaking API change.
+- **MINOR**: a backward-compatible feature.
+- **PATCH**: a bug fix.
+
+The version lives in two places that must always match: `__version__` in
+`backend/app/__init__.py` and `version` in `frontend/package.json` (plus the matching
+root entries in `frontend/package-lock.json`). `GET /api/health` and the website footer show it,
+and `tests/test_version.py` fails if the two places or the newest `CHANGELOG.md` entry disagree.
+
+Every user-visible pull request adds a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md)
+(the pull request template has a checkbox for it). To release:
+
+1. Move the `[Unreleased]` entries into a new `## [X.Y.Z] - YYYY-MM-DD` section and update the
+   link references at the bottom of the changelog.
+2. Bump both version places to `X.Y.Z`.
+3. Tag the release commit `vX.Y.Z`.
+4. Create a GitHub Release from that tag, using the changelog entry as the description.
+
 ## Team folders
 
 | Location | Owner | Purpose |
