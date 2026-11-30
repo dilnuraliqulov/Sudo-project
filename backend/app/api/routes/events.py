@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, Request, Response, status
 from pydantic import AwareDatetime
 
 from app.api.deps import DbSession, OptionalUser, Organizer
 from app.models import EventCategory
 from app.schemas import EventCreate, EventDetail, EventRead, EventUpdate, ParticipantList
+from app.services import calendar as calendar_service
 from app.services import events as event_service
 from app.services import registrations as registration_service
 
@@ -72,3 +73,27 @@ def complete_event(event_id: int, organizer: Organizer, db: DbSession):
 def list_participants(event_id: int, organizer: Organizer, db: DbSession):
     """FR-11: owner only; active registrations with names and dates."""
     return registration_service.list_participants(db, event_id, organizer)
+
+
+@router.get(
+    "/{event_id}/calendar.ics",
+    response_class=Response,
+    responses={200: {"content": {"text/calendar": {}}, "description": "iCalendar (.ics) file"}},
+)
+def download_event_calendar(
+    event_id: int, request: Request, db: DbSession, user: OptionalUser
+) -> Response:
+    """Add to calendar: .ics for any event the caller can see."""
+    content = calendar_service.event_calendar(db, event_id, user, _site_url(request))
+    return Response(
+        content,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="campusly-event-{event_id}.ics"'},
+    )
+
+
+def _site_url(request: Request) -> str:
+    """The public site address. Behind the gateway, ngrok's HTTPS arrives as X-Forwarded-Proto."""
+    scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("host") or request.url.netloc
+    return f"{scheme}://{host}"
