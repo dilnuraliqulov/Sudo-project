@@ -4,7 +4,8 @@ import { defineConfig } from 'vite'
 const proxy = {
   '/api': {
     target: 'http://127.0.0.1:8000',
-    changeOrigin: true,
+    // Keep the browser's Host so links the API builds (e.g. in .ics files) point at this site.
+    changeOrigin: false,
   },
 }
 

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- "Add to calendar" for registered students: a download on the event page and in My
+  registrations adds the event to Google Calendar, Outlook or a phone calendar. Each event has
+  a public `GET /api/events/{event_id}/calendar.ics` file (drafts stay hidden); calendar entries
+  last one hour, and a cancelled event's file is marked cancelled.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

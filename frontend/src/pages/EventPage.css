@@ -15,5 +15,6 @@
 .booking-panel dd { margin: 7px 0 0; line-height: 1.65; font-size: 14px; overflow-wrap: anywhere; }
 .booking-panel dd span { display: block; color: var(--muted); font-size: 12px; }
 .booking-more { display: block; text-align: center; margin-top: 20px; }
+.calendar-link { margin-bottom: 12px; }
 .closed-message { color: var(--muted); line-height: 1.7; }
 @media (max-width: 800px) { .detail-hero-grid, .detail-layout { grid-template-columns: 1fr; gap: 32px; } .detail-photo { height: 230px; } .booking-panel { max-width: 100%; } }
