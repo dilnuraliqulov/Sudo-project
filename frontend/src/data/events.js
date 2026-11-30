@@ -7,6 +7,7 @@ export const categories = [
   { value: 'other', label: 'Other', symbol: '↗', image: '/images/other.webp' },
 ]
 export function categoryInfo(value) { return categories.find((item) => item.value === value) || categories[5] }
+export function calendarUrl(eventId) { return `/api/events/${eventId}/calendar.ics` }
 export function discoveryParams(query, category) {
   const params = new URLSearchParams()
   // Preserve input spaces while typing; trim only when matching event titles.

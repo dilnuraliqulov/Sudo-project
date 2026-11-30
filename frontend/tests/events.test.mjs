@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eventPayload, formatTime, toTashkentInput, categoryInfo, discoveryParams, filterEvents } from '../src/data/events.js'
+import { eventPayload, formatTime, toTashkentInput, categoryInfo, discoveryParams, filterEvents, calendarUrl } from '../src/data/events.js'
 const future = '2099-12-31T23:30'
 const fields = { title: ' Workshop ', description: ' Details ', location: ' Hall ', category: 'academic', starts_at: future, capacity: '' }
 test('Tashkent input converts to UTC independently of device timezone', () => {
@@ -49,4 +49,9 @@ test('search matches trimmed case-insensitive titles and combines with category'
   assert.equal(filterEvents(events, '', '').length, 3)
   assert.equal(discoveryParams('', '').toString(), '')
   assert.deepEqual(filterEvents([], '', ''), [])
+})
+
+test('calendar download link points at the event .ics endpoint', () => {
+  assert.equal(calendarUrl(42), '/api/events/42/calendar.ics')
+  assert.equal(calendarUrl('7'), '/api/events/7/calendar.ics')
 })
