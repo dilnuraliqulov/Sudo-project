@@ -75,7 +75,7 @@ def verify_site(base_url: str) -> None:
     fetch(base_url, "/.env", 404)
 
     body, _ = fetch(base_url, "/api/health")
-    assert json.loads(body) == {"status": "ok"}
+    assert json.loads(body)["status"] == "ok"
     body, _ = fetch(base_url, "/api/events?search=routing-check")
     assert json.loads(body) == []
     body, _ = fetch(base_url, "/api/missing", 404)

@@ -18,6 +18,7 @@
 !tests/
 !tests/**
 !pytest.ini
+!CHANGELOG.md
 !devops/
 !devops/constraints.txt
 !devops/Dockerfile.web
