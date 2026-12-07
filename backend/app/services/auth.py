@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import throttle
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models import User, UserRole
 from app.schemas import LoginRequest, RegisterRequest, TokenResponse, UserRead
@@ -34,8 +35,18 @@ def register(db: Session, body: RegisterRequest) -> TokenResponse:
     return _token_response(user)
 
 
-def login(db: Session, body: LoginRequest) -> TokenResponse:
-    """FR-02: the same generic error for an unknown email and a wrong password."""
+def login(db: Session, body: LoginRequest, client_ip: str) -> TokenResponse:
+    """FR-02: the same generic error for an unknown email and a wrong password.
+
+    Repeated failures get a 429, whether or not the account exists.
+    """
+    wait = throttle.reserve(body.email, client_ip)
+    if wait:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many failed sign-in attempts. Try again later.",
+            headers={"Retry-After": str(wait)},
+        )
     user = db.scalar(select(User).where(User.email == body.email))
     password_ok = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not password_ok:
@@ -44,6 +55,7 @@ def login(db: Session, body: LoginRequest) -> TokenResponse:
             "Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    throttle.succeeded(body.email, client_ip)
     return _token_response(user)
 
 

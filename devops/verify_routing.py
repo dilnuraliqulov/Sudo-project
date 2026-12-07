@@ -115,6 +115,14 @@ def verify_site(base_url: str) -> None:
     assert isinstance(json.loads(body)["detail"], str)
     print("PASS: registration, login, bearer auth, and login errors via Nginx.", flush=True)
 
+    guess = {"email": f"guess-{uuid4().hex[:8]}@example.com", "password": "wrong-password"}
+    for attempt, expected_status in enumerate([401] * 5 + [429]):
+        fetch(
+            base_url, "/api/auth/login", expected_status,
+            {"X-Forwarded-For": f"203.0.113.{attempt + 1}"}, payload=guess,
+        )
+    print("PASS: a forged X-Forwarded-For does not bypass the login limit.", flush=True)
+
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]

@@ -116,13 +116,22 @@ docker compose -f compose.yaml -f compose.ngrok.yaml logs --tail=50 ngrok
 ```
 
 Or use `make demo`. The optional ngrok service waits for a healthy web service,
-then forwards to `http://web:8080`. The URL in its logs serves both the website and
+then forwards to `http://web:8081`. The URL in its logs serves both the website and
 API. An empty token rejects configuration before startup. A live public tunnel
 has not been verified without a supplied authtoken; a running ngrok container does
 not by itself prove that its public endpoint has been established.
 
 Keep the Docker host online while sharing the URL. Both demo and normal deployment
 require frontend lint, available frontend tests, the production build, and backend tests.
+
+## Client addresses and the login limit
+
+Failed logins are limited per client address, so Nginx replaces any
+`X-Forwarded-For` sent by the client. On port 8080 the address is the connecting
+peer. Port 8081 serves ngrok and takes the last entry, which ngrok adds. Never
+publish 8081 on the host. With Docker's port publishing, local visitors may all
+appear as the Docker gateway address and share one limit. A further proxy in front
+of port 8080 would need the same treatment as ngrok.
 
 ## Verify the integrated application
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.schemas import LoginRequest, RegisterRequest, TokenResponse
@@ -14,9 +14,10 @@ def register(body: RegisterRequest, db: DbSession):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(body: LoginRequest, db: DbSession):
-    """FR-02: 401 with a generic message on wrong email or password."""
-    return auth_service.login(db, body)
+def login(body: LoginRequest, request: Request, db: DbSession):
+    """FR-02: 401 with a generic message on wrong email or password, 429 after repeated ones."""
+    client_ip = request.client.host if request.client else "unknown"
+    return auth_service.login(db, body, client_ip)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

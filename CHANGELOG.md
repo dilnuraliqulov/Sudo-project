@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Failed logins are limited (5 per account and address, 50 per address, in 15 minutes) and then
+  answered with `429` and `Retry-After`.
+- Nginx now overwrites `X-Forwarded-For`, so clients can no longer fake their IP address. The
+  ngrok demo uses a separate internal port, 8081.
+
 ## [0.5.0] - 2026-12-07
 
 ### Changed
