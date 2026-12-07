@@ -52,6 +52,7 @@ Key domain rules (from the requirements):
 - One `Registration` row per (user, event), enforced by a unique constraint. Re-registering reactivates the cancelled row instead of inserting a new one.
 - Only `active` registrations count toward capacity. `capacity = NULL` means unlimited. Capacity can't drop below the active count.
 - Registration is allowed only for published events that haven't started and have room. The capacity check and the insert must happen in one transaction that locks the event row (`with_for_update()`), so concurrent requests can't overbook (NFR-04).
+- Failed logins are limited to 5 per account and address and 50 per address in 15 minutes (`core/throttle.py`, in memory, single process).
 - Logout increments `user.token_version`, which invalidates all of that user's existing JWTs.
 
 ## Coding guidelines
@@ -61,7 +62,7 @@ Key domain rules (from the requirements):
 - **Schemas**: request bodies subclass `InputModel` (strips whitespace, forbids unknown fields). Responses subclass `APIModel` (`from_attributes=True`). Always set `response_model` on routes. Never return ORM objects that include `password_hash`.
 - **Dependencies**: use the `Annotated` aliases from `api/deps.py` (`DbSession`, `CurrentUser`, `OptionalUser`, `Organizer`) instead of writing `Depends(...)` inline.
 - **Authorization is a backend responsibility.** Check ownership in the service layer on every mutating or organizer endpoint, even if the UI hides the button.
-- **Errors**: raise `HTTPException` with a human-readable `detail` the frontend can show directly. Status codes: 400 rule violation (e.g. event full, wrong status), 401 not authenticated / bad credentials, 403 wrong role or not owner, 404 not found or hidden draft, 409 duplicate (email, active registration), 422 validation (automatic).
+- **Errors**: raise `HTTPException` with a human-readable `detail` the frontend can show directly. Status codes: 400 rule violation (e.g. event full, wrong status), 401 not authenticated / bad credentials, 403 wrong role or not owner, 404 not found or hidden draft, 409 duplicate (email, active registration), 429 too many failed logins, 422 validation (automatic).
 - **Datetimes**: always timezone-aware. Store with the `UTCDateTime` column type (UTC), get "now" from `datetime.now(UTC)` (or `db.types.utcnow`), and accept ISO 8601 with offset from clients (`AwareDatetime`). `UNIVERSITY_TIMEZONE` is for display and docs only.
 - **Enums**: Python `StrEnum` + `str_enum()` column helper (stores lowercase values as VARCHAR). The JSON values are the same lowercase strings.
 - **Transactions**: services call `db.commit()` once per use case. Use `db.flush()` mid-function when you need generated IDs.

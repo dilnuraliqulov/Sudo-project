@@ -23,6 +23,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, event, select  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
+from app.core import throttle  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
@@ -30,6 +31,12 @@ from app.main import app  # noqa: E402
 from app.models import Event, EventCategory, EventStatus, User, UserRole  # noqa: E402
 
 PASSWORD = "password123"
+
+
+@pytest.fixture(autouse=True)
+def reset_login_throttle():
+    """The failed-login counters live in the process, so clear them between tests."""
+    throttle.reset()
 
 
 @pytest.fixture

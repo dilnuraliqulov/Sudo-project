@@ -10,7 +10,7 @@ services:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Set NGROK_AUTHTOKEN in the root .env file}
     command:
       - http
-      - http://web:8080
+      - http://web:8081
       - --log=stdout
       - --log-format=json
     init: true
