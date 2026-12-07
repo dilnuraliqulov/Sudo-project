@@ -23,21 +23,46 @@ def _register_unicode_lower(dbapi_connection, _record) -> None:
     if isinstance(dbapi_connection, sqlite3.Connection):
         dbapi_connection.create_function("lower", 1, _unicode_lower, deterministic=True)
 
-_is_sqlite = settings.database_url.startswith("sqlite")
+def create_db_engine(url: str) -> Engine:
+    """Builds the engine; a SQLite file gets WAL, a busy timeout and foreign keys.
 
-engine = create_engine(
-    settings.database_url,
-    connect_args={"check_same_thread": False} if _is_sqlite else {},
-)
+    WAL lets readers run while a registration holds the write lock. SQLite still allows one
+    writer at a time, so the busy timeout makes a waiting writer queue instead of failing at
+    once. Pool sizing and timeouts bound how long any request can wait (see the 503 handlers in
+    app.main).
+    """
+    is_sqlite = url.startswith("sqlite")
+    in_memory = is_sqlite and url in ("sqlite://", "sqlite:///:memory:")
+    kwargs: dict = {}
+    if is_sqlite:
+        kwargs["connect_args"] = {
+            "check_same_thread": False,
+            "timeout": settings.db_busy_timeout_ms / 1000,
+        }
+    if not in_memory:  # an in-memory database uses a single-connection pool that takes no sizing
+        kwargs |= {
+            "pool_size": settings.db_pool_size,
+            "max_overflow": settings.db_max_overflow,
+            "pool_timeout": settings.db_pool_timeout,
+        }
+    engine = create_engine(url, **kwargs)
 
-if _is_sqlite:
+    if is_sqlite:
 
-    @event.listens_for(engine, "connect")
-    def _enable_sqlite_foreign_keys(dbapi_connection, _record) -> None:
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+        @event.listens_for(engine, "connect")
+        def _configure_sqlite(dbapi_connection, _record) -> None:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            if not in_memory:
+                cursor.execute("PRAGMA journal_mode=WAL")
+                cursor.execute("PRAGMA synchronous=NORMAL")
+                cursor.execute(f"PRAGMA busy_timeout={int(settings.db_busy_timeout_ms)}")
+            cursor.close()
 
+    return engine
+
+
+engine = create_db_engine(settings.database_url)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
