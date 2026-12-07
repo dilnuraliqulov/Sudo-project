@@ -20,13 +20,13 @@ os.environ["DATABASE_URL"] = "sqlite://"  # placeholder, replaced by the test en
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import create_engine, event, select  # noqa: E402
+from sqlalchemy import select  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 from app.core import throttle  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db.base import Base  # noqa: E402
-from app.db.session import get_db  # noqa: E402
+from app.db.session import create_db_engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Event, EventCategory, EventStatus, User, UserRole  # noqa: E402
 
@@ -42,14 +42,8 @@ def reset_login_throttle():
 @pytest.fixture
 def db_engine(tmp_path):
     """A fresh SQLite file per test, so tests never affect each other."""
-    engine = create_engine(
-        f"sqlite:///{tmp_path / 'test.db'}", connect_args={"check_same_thread": False}
-    )
-
-    @event.listens_for(engine, "connect")
-    def _foreign_keys_on(dbapi_connection, _record):
-        dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
+    # The same factory the app uses, so tests run with WAL, the busy timeout and pool sizing.
+    engine = create_db_engine(f"sqlite:///{(tmp_path / 'test.db').as_posix()}")
     Base.metadata.create_all(engine)
     yield engine
     engine.dispose()

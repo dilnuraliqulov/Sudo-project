@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Many people registering at the same moment (about 100 at once) no longer makes registrations
+  fail with `500` errors or stall for a minute and a half. SQLite now runs in WAL mode with a
+  busy timeout, and the connection pool matches the 40 worker threads. In a local test, 200
+  registrations sent 100 at a time went from about 116 successes and 76 errors in 91 s to 200
+  successes in 2 s; an event with 50 places was never overbooked.
+- When the database is still too busy after the wait, the API answers `503` with
+  `Retry-After: 2` and a clear message instead of `500`.
+
+### Changed
+
+- New optional settings `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT` and
+  `DB_BUSY_TIMEOUT_MS` (see `backend/.env.example`). SQLite uses `synchronous=NORMAL` with WAL: a
+  power cut can lose the last moments of writes, but never corrupts the database.
+
 ### Security
 
 - Failed logins are limited (5 per account and address, 50 per address, in 15 minutes) and then
