@@ -8,7 +8,7 @@ from app import __version__, models  # noqa: F401  (models registers tables on B
 from app.api.routes import api_router
 from app.core.config import settings
 from app.db.base import Base
-from app.db.session import SessionLocal, engine
+from app.db.session import SessionLocal, create_missing_indexes, engine
 from app.seed import seed_demo_data
 
 
@@ -17,6 +17,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Creates missing tables only; it does not alter existing ones.
     # Replace with Alembic migrations once the schema starts changing.
     Base.metadata.create_all(bind=engine)
+    create_missing_indexes(engine)
     if settings.seed_demo_data:
         with SessionLocal() as db:
             seed_demo_data(db)

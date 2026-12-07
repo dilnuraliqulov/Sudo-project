@@ -1,5 +1,5 @@
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
-from app.schemas.event import EventCreate, EventDetail, EventRead, EventUpdate
+from app.schemas.event import EventCreate, EventDetail, EventPage, EventRead, EventUpdate
 from app.schemas.registration import (
     MyRegistrationRead,
     ParticipantList,
@@ -11,6 +11,7 @@ from app.schemas.user import UserRead, UserSummary, UserUpdate
 __all__ = [
     "EventCreate",
     "EventDetail",
+    "EventPage",
     "EventRead",
     "EventUpdate",
     "LoginRequest",

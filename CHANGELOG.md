@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Changed
+
+- **Breaking:** `GET /api/events` returns one page at a time instead of every upcoming event:
+  `{"items": [...], "total": 124, "limit": 20, "offset": 0}`. Use `limit` (1-100, default 20)
+  and `offset` (default 0) to page; `total` counts all events matching `q`, `category`,
+  `starts_after` and `starts_before`. Out-of-range values return 422.
+- The home page asks the server for the search and category results and shows a
+  "Load more events" button, instead of downloading every event and filtering in the browser.
+
+### Fixed
+
+- `GET /api/events` no longer fails with a 500 error ("too many SQL variables") once there
+  are more than about 32,000 upcoming events.
+- Title search ignores case for every language on SQLite, so "встреча" finds "Встреча
+  студентов" and "özbek" finds "Özbek Milliy Taomlar" (SQLite's own `lower()` is ASCII-only).
+
+### Performance
+
+- New index `ix_events_status_starts_at_id` lets the event list read one page from the index
+  instead of sorting every published event. It is added automatically on startup, also to
+  existing databases.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
