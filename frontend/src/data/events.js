@@ -15,9 +15,19 @@ export function discoveryParams(query, category) {
   if (category) params.set('category', category)
   return params
 }
-export function filterEvents(events, query, category) {
-  const title = query.trim().toLowerCase()
-  return events.filter((event) => event.title.toLowerCase().includes(title) && (!category || event.category === category))
+export const PAGE_SIZE = 20
+// The server filters and paginates, so the browser only ever holds the pages it has loaded.
+export function eventListPath(query, category, offset) {
+  const params = new URLSearchParams()
+  if (query.trim()) params.set('q', query.trim())
+  if (category) params.set('category', category)
+  params.set('limit', PAGE_SIZE)
+  params.set('offset', offset)
+  return `/events?${params}`
+}
+export function mergeEventPages(loaded, page) {
+  const seen = new Set(loaded.map((event) => event.id))
+  return [...loaded, ...page.filter((event) => !seen.has(event.id))]
 }
 export function formatDate(value, options = {}) { return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tashkent', month: 'short', day: 'numeric', year: 'numeric', ...options }).format(new Date(value)) }
 export function formatTime(value) { return formatDate(value, { hour: 'numeric', minute: '2-digit', hour12: true }) }

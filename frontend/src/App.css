@@ -170,3 +170,4 @@ th { font-size: 11px; color: var(--muted); }
   .community-mark { display: none; } .community-band { padding-block: 40px; } .footer-bottom { flex-direction: column; gap: 10px; }
   .page-space { padding-block: 30px 50px; } .panel { padding: 23px; } .form-grid { grid-template-columns: 1fr; gap: 12px; } .stats-grid { gap: 12px; } .stats-grid > div { padding: 18px; }
 }
+.load-more { display: flex; justify-content: center; margin-top: 36px; }

@@ -23,7 +23,9 @@ def _event_body(**overrides) -> dict:
 
 
 def _titles(response) -> list[str]:
-    return [event["title"] for event in response.json()]
+    """Titles from the paged public list ({"items": [...]}) or a plain list (My Events)."""
+    data = response.json()
+    return [event["title"] for event in (data["items"] if isinstance(data, dict) else data)]
 
 
 # --- FR-05 ----------------------------------------------------------------------------------
@@ -41,7 +43,7 @@ def test_get_published_events_public(client: TestClient, organizer, make_event) 
     assert response.status_code == 200
     assert _titles(response) == ["Chess Club Night", "Robotics Workshop"]
 
-    first = response.json()[0]
+    first = response.json()["items"][0]
     assert first["organizer"] == {"id": organizer.user.id, "display_name": "Olivia Organizer"}
     assert "email" not in first["organizer"]
 
@@ -50,7 +52,7 @@ def test_get_published_events_public(client: TestClient, organizer, make_event) 
     assert search.status_code == 200
     assert _titles(search) == ["Robotics Workshop"]
 
-    assert client.get("/api/events", params={"q": "no such event"}).json() == []
+    assert client.get("/api/events", params={"q": "no such event"}).json()["items"] == []
 
 
 def test_search_treats_wildcards_literally(client: TestClient, organizer, make_event) -> None:
@@ -124,7 +126,7 @@ def test_create_event_by_organizer(client: TestClient, organizer, db_session: Se
     assert event.status == EventStatus.DRAFT
 
     # Not visible publicly until published.
-    assert client.get("/api/events").json() == []
+    assert client.get("/api/events").json()["items"] == []
 
 
 def test_create_event_without_capacity_is_unlimited(client: TestClient, organizer) -> None:
@@ -242,7 +244,7 @@ def test_event_status_transitions(client: TestClient, organizer, db_session: Ses
     published = act(event_id, "publish")
     assert published.status_code == 200
     assert published.json()["status"] == "published"
-    assert event_id in [e["id"] for e in client.get("/api/events").json()]
+    assert event_id in [e["id"] for e in client.get("/api/events").json()["items"]]
 
     assert act(event_id, "publish").status_code == 400  # already published
     assert act(event_id, "complete").status_code == 400  # hasn't started yet
@@ -271,7 +273,7 @@ def test_event_status_transitions(client: TestClient, organizer, db_session: Ses
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "cancelled"
     assert client.get(f"/api/events/{event_id}").json()["status"] == "cancelled"
-    assert event_id not in [e["id"] for e in client.get("/api/events").json()]
+    assert event_id not in [e["id"] for e in client.get("/api/events").json()["items"]]
 
     # a draft with a past start time can't be published
     event_id = create()

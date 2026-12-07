@@ -14,7 +14,14 @@ from app.models import (
     RegistrationStatus,
     User,
 )
-from app.schemas import EventCreate, EventDetail, EventRead, EventUpdate, UserSummary
+from app.schemas import (
+    EventCreate,
+    EventDetail,
+    EventPage,
+    EventRead,
+    EventUpdate,
+    UserSummary,
+)
 
 _NOT_FOUND = "Event not found"
 
@@ -131,8 +138,10 @@ def list_public_events(
     category: EventCategory | None,
     starts_after: datetime | None = None,
     starts_before: datetime | None = None,
-) -> list[EventRead]:
-    """FR-05: published events that haven't started yet, soonest first.
+    limit: int = 20,
+    offset: int = 0,
+) -> EventPage:
+    """FR-05: one page of published events that haven't started yet, soonest first.
 
     The optional range is half-open: starts_after <= starts_at < starts_before.
     """
@@ -140,21 +149,26 @@ def list_public_events(
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "starts_after must be earlier than starts_before"
         )
-    stmt = (
+    conditions = [Event.status == EventStatus.PUBLISHED, Event.starts_at > utcnow()]
+    if q:
+        conditions.append(Event.title.icontains(q, autoescape=True))
+    if category is not None:
+        conditions.append(Event.category == category)
+    if starts_after is not None:
+        conditions.append(Event.starts_at >= starts_after)
+    if starts_before is not None:
+        conditions.append(Event.starts_at < starts_before)
+
+    total = db.scalar(select(func.count()).select_from(Event).where(*conditions))
+    events = db.scalars(
         select(Event)
         .options(selectinload(Event.organizer))
-        .where(Event.status == EventStatus.PUBLISHED, Event.starts_at > utcnow())
+        .where(*conditions)
         .order_by(Event.starts_at, Event.id)
-    )
-    if q:
-        stmt = stmt.where(Event.title.icontains(q, autoescape=True))
-    if category is not None:
-        stmt = stmt.where(Event.category == category)
-    if starts_after is not None:
-        stmt = stmt.where(Event.starts_at >= starts_after)
-    if starts_before is not None:
-        stmt = stmt.where(Event.starts_at < starts_before)
-    return to_read_list(db, db.scalars(stmt).all())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return EventPage(items=to_read_list(db, events), total=total, limit=limit, offset=offset)
 
 
 def list_organizer_events(db: Session, organizer: User) -> list[EventRead]:

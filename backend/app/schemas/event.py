@@ -44,6 +44,15 @@ class EventRead(APIModel):
     updated_at: datetime
 
 
+class EventPage(APIModel):
+    """One page of the public event list (FR-05)."""
+
+    items: list[EventRead]
+    total: int  # events matching the filters, across all pages
+    limit: int
+    offset: int
+
+
 class EventDetail(EventRead):
     # None when anonymous or never registered.
     my_registration_status: RegistrationStatus | None = None

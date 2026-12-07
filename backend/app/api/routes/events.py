@@ -3,7 +3,7 @@ from pydantic import AwareDatetime
 
 from app.api.deps import DbSession, OptionalUser, Organizer
 from app.models import EventCategory
-from app.schemas import EventCreate, EventDetail, EventRead, EventUpdate, ParticipantList
+from app.schemas import EventCreate, EventDetail, EventPage, EventUpdate, ParticipantList
 from app.services import calendar as calendar_service
 from app.services import events as event_service
 from app.services import registrations as registration_service
@@ -11,7 +11,7 @@ from app.services import registrations as registration_service
 router = APIRouter(prefix="/events", tags=["events"])
 
 
-@router.get("", response_model=list[EventRead])
+@router.get("", response_model=EventPage)
 def list_events(
     db: DbSession,
     q: str | None = Query(default=None, max_length=200, description="Title search"),
@@ -22,9 +22,13 @@ def list_events(
     starts_before: AwareDatetime | None = Query(
         default=None, description="Only events starting before this time (ISO 8601)"
     ),
+    limit: int = Query(default=20, ge=1, le=100, description="Events per page"),
+    offset: int = Query(default=0, ge=0, description="Events to skip"),
 ):
-    """FR-05: published, upcoming events only, soonest first."""
-    return event_service.list_public_events(db, q, category, starts_after, starts_before)
+    """FR-05: published, upcoming events only, soonest first, one page at a time."""
+    return event_service.list_public_events(
+        db, q, category, starts_after, starts_before, limit=limit, offset=offset
+    )
 
 
 @router.post("", response_model=EventDetail, status_code=status.HTTP_201_CREATED)

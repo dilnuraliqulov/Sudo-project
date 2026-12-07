@@ -24,7 +24,7 @@ def _publish(client, headers, title: str, days: int) -> dict:
 
 def _titles(response) -> list[str]:
     assert response.status_code == 200, response.text
-    return [event["title"] for event in response.json()]
+    return [event["title"] for event in response.json()["items"]]
 
 
 def test_no_range_returns_all_upcoming_events(client, make_organizer):
