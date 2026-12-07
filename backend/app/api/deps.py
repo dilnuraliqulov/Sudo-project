@@ -39,6 +39,11 @@ def get_optional_user(
     user = db.get(User, user_id)
     if user is None or user.token_version != token_version:
         raise _unauthorized("Invalid or expired token")
+    # Give the database connection back to the pool. Without this, a request that has only
+    # looked up its user holds a connection while it waits for a free worker thread, and a
+    # burst of requests can use up the pool and stall (every worker waiting for a connection,
+    # every connection waiting for a worker). The user object stays usable (no expiry on commit).
+    db.commit()
     return user
 
 

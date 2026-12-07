@@ -54,10 +54,16 @@ def create_db_engine(url: str) -> Engine:
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
             if not in_memory:
-                cursor.execute("PRAGMA journal_mode=WAL")
                 cursor.execute("PRAGMA synchronous=NORMAL")
                 cursor.execute(f"PRAGMA busy_timeout={int(settings.db_busy_timeout_ms)}")
             cursor.close()
+
+        if not in_memory:
+            # WAL is stored in the database file, so it is switched on once, here, and not on
+            # every new connection: changing the mode needs a lock, and connections opened
+            # during a burst of registrations would each wait for it.
+            with engine.connect() as connection:
+                connection.exec_driver_sql("PRAGMA journal_mode=WAL")
 
     return engine
 

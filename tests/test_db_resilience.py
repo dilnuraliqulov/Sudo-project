@@ -83,3 +83,19 @@ def test_reads_stay_available_while_a_registration_holds_the_write_lock(
         writer.rollback()
     assert response.status_code == 200
     assert elapsed < 1.0
+
+
+def test_authentication_does_not_keep_a_database_connection_checked_out(
+    client, make_user, db_session_factory
+):
+    """The user lookup must release its connection, or a burst can exhaust the pool."""
+    from fastapi.security import HTTPAuthorizationCredentials
+
+    from app.api.deps import get_optional_user
+
+    token = make_user("s@newuu.uz")["Authorization"].split()[1]
+    with db_session_factory() as db:
+        user = get_optional_user(db, HTTPAuthorizationCredentials(scheme="Bearer", credentials=token))
+        assert user is not None
+        assert not db.in_transaction()
+        assert user.email == "s@newuu.uz"  # still readable after the connection was released
